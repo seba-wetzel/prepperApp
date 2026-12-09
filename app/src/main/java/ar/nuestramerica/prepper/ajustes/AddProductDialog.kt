@@ -74,7 +74,16 @@ internal fun AddProductDialog(
                 OutlinedTextField(category,{category=it},label={Text("Categoría")},modifier=Modifier.fillMaxWidth())
                 NumberField("Por semana para 5 personas",weekly){weekly=it}
                 NumberField("Kcal por unidad",kcal){kcal=it}
-                NumberField("Sumar de a",step){step=it}
+                NumberField(
+                    label = "Sumar de a",
+                    value = step,
+                    error = if (step.isNotBlank() && step.toMilli() <= 0) {
+                        "Ingresá una cantidad mayor que cero"
+                    } else {
+                        null
+                    },
+                    onValue = { step = it },
+                )
             }
         },
         confirmButton = {

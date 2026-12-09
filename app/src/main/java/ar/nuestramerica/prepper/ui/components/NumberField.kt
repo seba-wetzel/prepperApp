@@ -6,12 +6,35 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 
 @Composable
-internal fun NumberField(label:String,value:String,onValue:(String)->Unit){
+internal fun NumberField(
+    label: String,
+    value: String,
+    error: String? = null,
+    onValue: (String) -> Unit,
+) {
     OutlinedTextField(
-        value,onValue,label={Text(label)},modifier=Modifier.fillMaxWidth(),singleLine=true,
-        keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Decimal)
+        value = value,
+        onValueChange = onValue,
+        label = { Text(label) },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+        isError = error != null,
+        supportingText = error?.let { message ->
+            {
+                Text(
+                    message,
+                    modifier = Modifier.semantics {
+                        liveRegion = LiveRegionMode.Polite
+                    },
+                )
+            }
+        },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
     )
 }

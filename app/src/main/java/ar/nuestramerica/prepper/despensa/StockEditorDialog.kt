@@ -74,7 +74,16 @@ internal fun StockEditorDialog(
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
                 )
-                NumberField("Cantidad (${product.unit})", amount) { amount = it }
+                NumberField(
+                    label = "Cantidad (${product.unit})",
+                    value = amount,
+                    error = if (amount.isNotBlank() && amountMilli <= 0) {
+                        "Ingresá una cantidad mayor que cero"
+                    } else {
+                        null
+                    },
+                    onValue = { amount = it },
+                )
                 ExpirationDateField(
                     value = date,
                     label = if (isWater) "Próxima rotación" else "Fecha del envase (opcional)",

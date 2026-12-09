@@ -29,8 +29,6 @@ import ar.nuestramerica.prepper.ui.components.NumberField
 import ar.nuestramerica.prepper.ui.components.StatusChip
 import ar.nuestramerica.prepper.ui.format.dateFormat
 import ar.nuestramerica.prepper.ui.format.toMilli
-import ar.nuestramerica.prepper.ui.theme.Bad
-import ar.nuestramerica.prepper.ui.theme.EmergencyRedDark
 import ar.nuestramerica.prepper.ui.theme.Ok
 
 @Composable
@@ -49,6 +47,13 @@ internal fun ConsumeStockDialog(
     }
     val selectedLot = lots.firstOrNull { it.id == selectedId }
     val amountMilli = amount.toMilli()
+    val amountError = when {
+        amount.isBlank() -> null
+        amountMilli <= 0 -> "Ingresá una cantidad mayor que cero"
+        selectedLot != null && amountMilli > selectedLot.quantityMilli ->
+            "La cantidad supera la existencia elegida"
+        else -> null
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -90,7 +95,7 @@ internal fun ConsumeStockDialog(
                                             lot.code,
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.ExtraBold,
-                                            color = EmergencyRedDark,
+                                            color = MaterialTheme.colorScheme.primary,
                                         )
                                         Text(
                                             "${lot.quantityMilli.asQuantity()} ${product.unit}",
@@ -114,12 +119,12 @@ internal fun ConsumeStockDialog(
                         }
                     }
                 }
-                NumberField("Cantidad a consumir (${product.unit})", amount) { amount = it }
-                selectedLot?.let { lot ->
-                    if (amountMilli > lot.quantityMilli) {
-                        Text("La cantidad supera la existencia elegida.", color = Bad)
-                    }
-                }
+                NumberField(
+                    label = "Cantidad a consumir (${product.unit})",
+                    value = amount,
+                    error = amountError,
+                    onValue = { amount = it },
+                )
             }
         },
         confirmButton = {

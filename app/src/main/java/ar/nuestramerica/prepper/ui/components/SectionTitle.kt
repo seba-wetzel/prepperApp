@@ -7,6 +7,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import ar.nuestramerica.prepper.ui.theme.Ink
 import ar.nuestramerica.prepper.ui.theme.Paper
@@ -15,7 +17,9 @@ import ar.nuestramerica.prepper.ui.theme.Paper
 internal fun SectionTitle(text: String) {
     Text(
         text.uppercase(),
-        modifier = Modifier.background(Ink, RoundedCornerShape(2.dp))
+        modifier = Modifier
+            .semantics { heading() }
+            .background(Ink, RoundedCornerShape(2.dp))
             .padding(horizontal = 8.dp, vertical = 4.dp),
         color = Paper,
         style = MaterialTheme.typography.labelLarge,

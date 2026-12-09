@@ -13,7 +13,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import ar.nuestramerica.prepper.ui.format.dateFormat
 import ar.nuestramerica.prepper.ui.format.parseDateOrNull
@@ -38,7 +41,12 @@ internal fun ExpirationDateField(
         label = { Text(label) },
         placeholder = { Text("DD/MM/AAAA") },
         supportingText = {
-            Text(if (invalid) "Revisá el día y el mes." else guidance)
+            Text(
+                if (invalid) "Revisá el día y el mes." else guidance,
+                modifier = Modifier.semantics {
+                    if (invalid) liveRegion = LiveRegionMode.Polite
+                },
+            )
         },
         isError = invalid,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -48,7 +47,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import ar.nuestramerica.prepper.PrepperViewModel
 import ar.nuestramerica.prepper.ajustes.SettingsScreen
@@ -179,17 +180,26 @@ internal fun PrepperApp(
                 containerColor = MaterialTheme.colorScheme.surface,
             ) {
                 Section.entries.forEach { item ->
+                    val badge = when (item) {
+                        Section.PANTRY -> state.shoppingCount
+                        Section.TASKS -> state.pendingTasks.size
+                        else -> 0
+                    }
                     NavigationBarItem(
                         selected = section == item,
                         onClick = { section = item },
+                        modifier = Modifier.semantics {
+                            if (badge > 0) {
+                                stateDescription = when (item) {
+                                    Section.PANTRY -> "$badge productos para comprar"
+                                    Section.TASKS -> "$badge tareas pendientes"
+                                    else -> ""
+                                }
+                            }
+                        },
                         icon = {
                             Box {
-                                Icon(item.icon, contentDescription = item.label)
-                                val badge = when (item) {
-                                    Section.PANTRY -> state.shoppingCount
-                                    Section.TASKS -> state.pendingTasks.size
-                                    else -> 0
-                                }
+                                Icon(item.icon, contentDescription = null)
                                 if (badge > 0) {
                                     Text(
                                         badge.coerceAtMost(99).toString(),
@@ -221,7 +231,10 @@ internal fun PrepperApp(
             }
         } else {
             Column(
-                modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())
+                modifier = Modifier.fillMaxSize()
+                    .padding(padding)
+                    .verticalScroll(rememberScrollState())
+                    .semantics { paneTitle = section.label }
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally

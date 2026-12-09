@@ -19,6 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ar.nuestramerica.prepper.DateKind
@@ -27,7 +29,6 @@ import ar.nuestramerica.prepper.Product
 import ar.nuestramerica.prepper.asQuantity
 import ar.nuestramerica.prepper.ui.format.dateFormat
 import ar.nuestramerica.prepper.ui.theme.Bad
-import ar.nuestramerica.prepper.ui.theme.EmergencyRedDark
 import java.time.LocalDate
 
 @Composable
@@ -73,7 +74,7 @@ internal fun LotsDialog(
                                 lot.code.ifBlank { "Existencia ${index + 1}" },
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = EmergencyRedDark,
+                                color = MaterialTheme.colorScheme.primary,
                             )
                             Text(
                                 "${lot.quantityMilli.asQuantity()} ${product.unit}",
@@ -85,8 +86,22 @@ internal fun LotsDialog(
                             )
                             if (lot.location.isNotBlank()) Text("Ubicación: ${lot.location}")
                             Row {
-                                TextButton(onClick = { editingId = lot.id }) { Text("Editar") }
-                                TextButton(onClick = { deleteId = lot.id }) { Text("Eliminar") }
+                                TextButton(
+                                    onClick = { editingId = lot.id },
+                                    modifier = Modifier.semantics {
+                                        contentDescription = "Editar ${lot.code}"
+                                    },
+                                ) {
+                                    Text("Editar")
+                                }
+                                TextButton(
+                                    onClick = { deleteId = lot.id },
+                                    modifier = Modifier.semantics {
+                                        contentDescription = "Eliminar ${lot.code}"
+                                    },
+                                ) {
+                                    Text("Eliminar")
+                                }
                             }
                         }
                     }

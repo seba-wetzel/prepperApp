@@ -1,6 +1,7 @@
 package ar.nuestramerica.prepper.despensa
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.FilterChip
@@ -12,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import ar.nuestramerica.prepper.PrepperState
 import ar.nuestramerica.prepper.PrepperViewModel
@@ -35,14 +37,27 @@ internal fun PantryScreen(
     shareShoppingList: () -> Unit
 ) {
     var selection by remember { mutableStateOf<PantrySelection?>(null) }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        PantryFilter.entries.forEach { item ->
-            FilterChip(
-                selected = filter == item,
-                onClick = { changeFilter(item) },
-                label = { Text(item.label) },
-                modifier = Modifier.weight(1f)
-            )
+    if (LocalDensity.current.fontScale >= 1.3f) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            PantryFilter.entries.forEach { item ->
+                FilterChip(
+                    selected = filter == item,
+                    onClick = { changeFilter(item) },
+                    label = { Text(item.label) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+    } else {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            PantryFilter.entries.forEach { item ->
+                FilterChip(
+                    selected = filter == item,
+                    onClick = { changeFilter(item) },
+                    label = { Text(item.label) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 

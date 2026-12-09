@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -73,12 +72,14 @@ internal fun ProductCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                val scheme = MaterialTheme.colorScheme
-                val chipColors = when {
-                    missing == 0L -> scheme.secondaryContainer to scheme.onSecondaryContainer
-                    quantity > 0 -> scheme.tertiaryContainer to scheme.onTertiaryContainer
-                    else -> scheme.primaryContainer to scheme.onPrimaryContainer
-                }
+            }
+            val scheme = MaterialTheme.colorScheme
+            val chipColors = when {
+                missing == 0L -> scheme.secondaryContainer to scheme.onSecondaryContainer
+                quantity > 0 -> scheme.tertiaryContainer to scheme.onTertiaryContainer
+                else -> scheme.primaryContainer to scheme.onPrimaryContainer
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 StatusChip(
                     if (missing == 0L) "Completo" else "Faltan ${missing.asQuantity()}",
                     color = chipColors.second,

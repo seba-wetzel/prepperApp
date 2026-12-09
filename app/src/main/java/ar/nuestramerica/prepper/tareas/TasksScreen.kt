@@ -71,7 +71,15 @@ internal fun TasksScreen(state: PrepperState, model: PrepperViewModel) {
                                     undoTask = task
                                 }
                             },
-                            enabled = task.active
+                            modifier = Modifier.semantics {
+                                contentDescription =
+                                    if (task.completions.isNotEmpty() && !pending) {
+                                        "Deshacer la última realización de ${task.title}"
+                                    } else {
+                                        "Marcar ${task.title} como realizada"
+                                    }
+                            },
+                            enabled = task.active,
                         )
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(task.title, fontWeight = FontWeight.SemiBold)
@@ -93,10 +101,22 @@ internal fun TasksScreen(state: PrepperState, model: PrepperViewModel) {
                                 Text("Última realización: ${it.date.format(dateFormat)}",
                                     style = MaterialTheme.typography.bodySmall)
                             }
-                            TextButton(onClick = { editing = task }) { Text("Editar") }
+                            TextButton(
+                                onClick = { editing = task },
+                                modifier = Modifier.semantics {
+                                    contentDescription = "Editar ${task.title}"
+                                },
+                            ) {
+                                Text("Editar")
+                            }
                         }
-                        Switch(task.active, { model.setTaskActive(task.id,it) },
-                            modifier = Modifier.semantics { contentDescription = "Activar ${task.title}" })
+                        Switch(
+                            checked = task.active,
+                            onCheckedChange = { model.setTaskActive(task.id, it) },
+                            modifier = Modifier.semantics {
+                                contentDescription = "Tarea ${task.title}"
+                            },
+                        )
                     }
                 }
             }

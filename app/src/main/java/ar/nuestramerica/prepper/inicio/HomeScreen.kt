@@ -8,10 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,8 +20,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ar.nuestramerica.prepper.DateKind
@@ -51,9 +49,16 @@ internal fun HomeScreen(
 
     EmergencyAccessCard { emergencyVisible = true }
     SectionTitle("Autonomía del hogar")
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        AutonomyCard("Comida", state.foodDays, state.targetDays, Modifier.weight(1f))
-        AutonomyCard("Agua", state.waterDays, state.targetDays, Modifier.weight(1f))
+    if (LocalDensity.current.fontScale >= 1.3f) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            AutonomyCard("Comida", state.foodDays, state.targetDays, Modifier.fillMaxWidth())
+            AutonomyCard("Agua", state.waterDays, state.targetDays, Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            AutonomyCard("Comida", state.foodDays, state.targetDays, Modifier.weight(1f))
+            AutonomyCard("Agua", state.waterDays, state.targetDays, Modifier.weight(1f))
+        }
     }
     SummaryCard(
         title = "Para comprar",
@@ -76,7 +81,10 @@ internal fun HomeScreen(
             state.expiringLots.take(6).forEachIndexed { index, (product, lot) ->
                 if (index > 0) HorizontalDivider()
                 Row(Modifier.fillMaxWidth()
-                    .clickable(onClickLabel = "Abrir lote", role = androidx.compose.ui.semantics.Role.Button) { openLot(lot) }
+                    .clickable(
+                        onClickLabel = "Abrir ${product.name}, lote ${lot.code}",
+                        role = androidx.compose.ui.semantics.Role.Button,
+                    ) { openLot(lot) }
                     .heightIn(min = 48.dp).padding(vertical = 5.dp),
                     horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -85,7 +93,7 @@ internal fun HomeScreen(
                             style = MaterialTheme.typography.bodySmall)
                     }
                     ExpiryChip(lot, state.today)
-                    Text("›", Modifier.padding(start = 6.dp).semantics { contentDescription = "" })
+                    Text("›", Modifier.padding(start = 6.dp).clearAndSetSemantics { })
                 }
             }
         }
