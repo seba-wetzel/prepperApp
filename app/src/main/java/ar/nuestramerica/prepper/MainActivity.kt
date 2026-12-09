@@ -1,5 +1,7 @@
 package ar.nuestramerica.prepper
 
+import ar.nuestramerica.prepper.actualizacion.InAppUpdateCoordinator
+import ar.nuestramerica.prepper.actualizacion.InAppUpdateDialogs
 import ar.nuestramerica.prepper.app.PrepperApp
 import ar.nuestramerica.prepper.avisos.ReviewReminders
 
@@ -18,6 +20,7 @@ import androidx.activity.viewModels
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -39,6 +42,13 @@ class MainActivity : ComponentActivity() {
     private var rationaleVisible by mutableStateOf(false)
     private var restoreText by mutableStateOf<String?>(null)
     private var backupText: String? = null
+    private lateinit var appUpdateCoordinator: InAppUpdateCoordinator
+
+    private val appUpdateLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        appUpdateCoordinator.onUpdateFlowResult(result.resultCode)
+    }
 
     private val permissionRequest = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -80,6 +90,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        appUpdateCoordinator = InAppUpdateCoordinator(this, appUpdateLauncher, model::notify)
+        appUpdateCoordinator.start()
         reviewKey = if (savedInstanceState != null) savedInstanceState.getString("reviewKey") else target(intent)
         lifecycleScope.launch {
             model.state
@@ -97,6 +109,7 @@ class MainActivity : ComponentActivity() {
                 }
         }
         setContent {
+            val updateState by appUpdateCoordinator.uiState.collectAsState()
             PrepperAppTheme {
                 PrepperApp(
                     model = model,
@@ -144,6 +157,13 @@ class MainActivity : ComponentActivity() {
                         }
                     )
                 }
+                InAppUpdateDialogs(
+                    state = updateState,
+                    startUpdate = appUpdateCoordinator::startFlexibleUpdate,
+                    dismissAvailable = appUpdateCoordinator::dismissAvailable,
+                    installUpdate = appUpdateCoordinator::completeUpdate,
+                    dismissInstallation = appUpdateCoordinator::dismissReadyToInstall,
+                )
             }
         }
     }
@@ -151,6 +171,16 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         model.refresh()
+        if (::appUpdateCoordinator.isInitialized) {
+            appUpdateCoordinator.onResume()
+        }
+    }
+
+    override fun onDestroy() {
+        if (::appUpdateCoordinator.isInitialized) {
+            appUpdateCoordinator.dispose()
+        }
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {
