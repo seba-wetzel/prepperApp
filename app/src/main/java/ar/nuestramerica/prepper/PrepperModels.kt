@@ -149,7 +149,8 @@ internal data class PrepperState(
         else ceil(raw / 100.0).toLong() * 100
     }
 
-    fun missingMilli(product: Product): Long = (goalMilli(product) - quantityMilli(product.id)).coerceAtLeast(0)
+    fun missingMilli(product: Product): Long =
+        (goalMilli(product) - quantityMilli(product.id, usableOnly = true)).coerceAtLeast(0)
 
     val shoppingCount: Int get() = visibleProducts.count { missingMilli(it) > 0 }
 

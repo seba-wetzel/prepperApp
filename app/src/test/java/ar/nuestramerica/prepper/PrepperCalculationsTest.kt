@@ -115,6 +115,27 @@ class PrepperCalculationsTest {
     }
 
     @Test
+    fun expiredAndUnusableLotsDoNotCompleteTheStockGoal() {
+        val today = LocalDate.of(2026, 11, 18)
+        val rice = PrepperRepository.BASE_PRODUCTS.first { it.id == "arroz" }
+        val state = PrepperState(
+            products = listOf(rice),
+            lots = listOf(
+                StockLot(1, rice.id, 50_000, today.minusDays(1), DateKind.EXPIRATION, "", true),
+                StockLot(2, rice.id, 50_000, today.plusDays(1), DateKind.EXPIRATION, "", false),
+                StockLot(3, rice.id, 1_000, today, DateKind.EXPIRATION, "", true),
+            ),
+            today = today,
+            loading = false,
+        )
+
+        assertEquals(101_000, state.quantityMilli(rice.id))
+        assertEquals(1_000, state.quantityMilli(rice.id, usableOnly = true))
+        assertEquals(state.goalMilli(rice) - 1_000, state.missingMilli(rice))
+        assertEquals(1, state.shoppingCount)
+    }
+
+    @Test
     fun consumptionSuggestsTheNearestUsableLot() {
         val today = LocalDate.of(2026, 11, 18)
         val rice = PrepperRepository.BASE_PRODUCTS.first { it.id == "arroz" }
