@@ -44,12 +44,13 @@ internal fun ProductCard(
     onAction: (PantryAction) -> Unit,
 ) {
     val quantity = state.quantityMilli(product.id)
+    val usableQuantity = state.quantityMilli(product.id, usableOnly = true)
     val goal = state.goalMilli(product)
     val missing = state.missingMilli(product)
     val lots = state.productLots(product.id)
     val color = when {
         missing == 0L -> Ok
-        quantity > 0 -> Warn
+        usableQuantity > 0 -> Warn
         else -> Bad
     }
     OutlinedCard(
@@ -76,7 +77,7 @@ internal fun ProductCard(
             val scheme = MaterialTheme.colorScheme
             val chipColors = when {
                 missing == 0L -> scheme.secondaryContainer to scheme.onSecondaryContainer
-                quantity > 0 -> scheme.tertiaryContainer to scheme.onTertiaryContainer
+                usableQuantity > 0 -> scheme.tertiaryContainer to scheme.onTertiaryContainer
                 else -> scheme.primaryContainer to scheme.onPrimaryContainer
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -99,6 +100,14 @@ internal fun ProductCard(
                     Text("Objetivo", style = MaterialTheme.typography.labelMedium)
                     Text("${goal.asQuantity()} ${product.unit}", fontWeight = FontWeight.Bold)
                 }
+            }
+            if (quantity > usableQuantity) {
+                Text(
+                    "Para la meta cuentan ${usableQuantity.asQuantity()} ${product.unit}; " +
+                        "${(quantity - usableQuantity).asQuantity()} ${product.unit} no computan.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             val nearest = lots.firstOrNull { it.date != null }
             if (nearest != null) {
