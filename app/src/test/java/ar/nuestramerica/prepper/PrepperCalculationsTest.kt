@@ -203,6 +203,30 @@ class PrepperCalculationsTest {
     }
 
     @Test
+    fun lotNoticeChangesWithTheDayAndKeepsItsDestination() {
+        val due = LocalDate.of(2026, 12, 19)
+        val water = PrepperRepository.BASE_PRODUCTS.first { it.id == "agua" }
+        val rice = PrepperRepository.BASE_PRODUCTS.first { it.id == "arroz" }
+        fun notice(product: Product, kind: DateKind, day: LocalDate) = PrepperState(
+            settings = HouseholdSettings(configured = true),
+            products = listOf(product),
+            lots = listOf(StockLot(1, product.id, 5_000, due, kind, "", true, "AB01")),
+            today = day,
+        ).reviewAlerts().single()
+
+        val tomorrow = notice(water, DateKind.ROTATION, due.minusDays(1))
+        val today = notice(water, DateKind.ROTATION, due)
+        val overdue = notice(water, DateKind.ROTATION, due.plusDays(1))
+        assertTrue(tomorrow.detail.startsWith("Rotar mañana"))
+        assertTrue(today.detail.startsWith("Rotar hoy"))
+        assertTrue(overdue.detail.startsWith("Rotación vencida el 19/12/2026"))
+        assertEquals(tomorrow.key, today.key)
+        assertEquals(today.key, overdue.key)
+        assertTrue(notice(rice, DateKind.EXPIRATION, due.plusDays(1)).detail.startsWith("Venció el 19/12/2026"))
+        assertTrue(notice(rice, DateKind.BEST_BEFORE, due.plusDays(1)).detail.startsWith("Pasó la fecha de consumo preferente"))
+    }
+
+    @Test
     fun monthlyTasksUseCalendarPeriods() {
         val completion = TaskCompletion(1, "m", LocalDate.of(2027, 1, 31), Instant.EPOCH)
         val task = MaintenanceTask("m", "Mensual", TaskPeriod.MONTHLY, true, listOf(completion))

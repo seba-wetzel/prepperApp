@@ -34,6 +34,7 @@ internal class PrepperViewModel(application: Application) : AndroidViewModel(app
             try {
                 val (newState, code) = withContext(Dispatchers.IO) {
                     val code = repository.addLot(productId, quantityMilli, date, kind, location)
+                    if (date != null) ReviewReminders.checkNow(getApplication())
                     repository.load() to code
                 }
                 mutableState.value = newState
