@@ -17,7 +17,11 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import ar.nuestramerica.prepper.ui.format.dateFormat
 import ar.nuestramerica.prepper.ui.format.parseDateOrNull
 import ar.nuestramerica.prepper.ui.format.toArgentineDateInput
@@ -36,8 +40,12 @@ internal fun ExpirationDateField(
     val complete = digits.length == 6 || digits.length == 8
     val invalid = complete && parsed == null
     OutlinedTextField(
-        value = value,
-        onValueChange = { onValueChange(it.toArgentineDateInput()) },
+        value = digits,
+        onValueChange = { input ->
+            val next = input.filter(Char::isDigit)
+            if (next.length <= 8) onValueChange(next)
+        },
+        visualTransformation = ArgentineDateMask,
         label = { Text(label) },
         placeholder = { Text("DD/MM/AAAA") },
         supportingText = {
@@ -57,7 +65,7 @@ internal fun ExpirationDateField(
                     DatePickerDialog(
                         context,
                         { _, year, month, day ->
-                            onValueChange(LocalDate.of(year, month + 1, day).format(dateFormat))
+                            onValueChange(LocalDate.of(year, month + 1, day).format(dateFormat).filter(Char::isDigit))
                         },
                         initial.year,
                         initial.monthValue - 1,
@@ -73,5 +81,24 @@ internal fun ExpirationDateField(
     )
     if (value.isNotBlank()) {
         TextButton(onClick = { onValueChange("") }) { Text("Quitar fecha") }
+    }
+}
+
+internal object ArgentineDateMask : VisualTransformation, OffsetMapping {
+    override fun filter(text: AnnotatedString) =
+        TransformedText(AnnotatedString(text.text.toArgentineDateInput()), this)
+
+    // Las barras solo existen en pantalla. Ambos lados de cada barra
+    // corresponden a la misma posición entre dígitos.
+    override fun originalToTransformed(offset: Int) = when {
+        offset <= 2 -> offset
+        offset <= 4 -> offset + 1
+        else -> offset + 2
+    }
+
+    override fun transformedToOriginal(offset: Int) = when {
+        offset <= 2 -> offset
+        offset <= 5 -> offset - 1
+        else -> offset - 2
     }
 }
