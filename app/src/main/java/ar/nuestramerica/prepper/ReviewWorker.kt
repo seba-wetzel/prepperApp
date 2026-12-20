@@ -10,7 +10,9 @@ import ar.nuestramerica.prepper.avisos.reviewAlerts
 class ReviewWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result = try {
         val state = PrepperRepository.get(applicationContext).load()
-        ReviewReminders.publish(applicationContext, state.reviewAlerts())
+        val alerts = state.reviewAlerts()
+        ReviewReminders.publish(applicationContext, alerts)
+        ReviewReminders.scheduleDayChange(applicationContext, alerts, state.today)
         Result.success()
     } catch (_: SQLiteException) {
         Result.retry()

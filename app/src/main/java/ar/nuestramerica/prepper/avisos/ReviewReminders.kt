@@ -24,14 +24,40 @@ import ar.nuestramerica.prepper.Product
 import ar.nuestramerica.prepper.ReviewWorker
 import ar.nuestramerica.prepper.StockLot
 import ar.nuestramerica.prepper.asQuantity
+import java.time.Duration
+import java.time.LocalDate
+import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
 
 internal data class ReviewAlert(
-    val key: String, val title: String, val detail: String, val date: java.time.LocalDate,
+    val key: String, val title: String, val detail: String, val date: LocalDate,
     val lot: StockLot? = null, val product: Product? = null, val task: MaintenanceTask? = null,
 )
 
 internal fun StockLot.reviewKey() = "lot/$id/$productId/$code"
+
+internal fun StockLot.reviewLabel(today: LocalDate): String {
+    val due = requireNotNull(date)
+    return when (dateKind) {
+        DateKind.EXPIRATION -> when {
+            due < today -> "Venció el"
+            due == today -> "Vence hoy"
+            due == today.plusDays(1) -> "Vence mañana"
+            else -> "Vence el"
+        }
+        DateKind.ROTATION -> when {
+            due < today -> "Rotación vencida el"
+            due == today -> "Rotar hoy"
+            due == today.plusDays(1) -> "Rotar mañana"
+            else -> "Rotación recomendada el"
+        }
+        DateKind.BEST_BEFORE -> when {
+            due < today -> "Pasó la fecha de consumo preferente del"
+            due == today -> "Consumo preferente hasta hoy"
+            else -> "Consumo preferente hasta el"
+        }
+    }
+}
 
 internal fun PrepperState.reviewAlerts(): List<ReviewAlert> {
     if (!settings.configured) return emptyList()
@@ -39,13 +65,7 @@ internal fun PrepperState.reviewAlerts(): List<ReviewAlert> {
     return buildList {
         for ((product, lot) in expiringLots) {
             val date = requireNotNull(lot.date)
-            val label = when {
-                lot.dateKind != DateKind.EXPIRATION -> lot.dateKind.label
-                date < today -> "Venció el"
-                date == today -> "Vence hoy"
-                date == today.plusDays(1) -> "Vence mañana"
-                else -> "Vence el"
-            }
+            val label = lot.reviewLabel(today)
             add(ReviewAlert(lot.reviewKey(), "${product.name} · ${lot.code}",
                 "$label ${date.format(format)} · ${lot.quantityMilli.asQuantity()} ${product.unit}",
                 date, lot = lot, product = product))
@@ -84,7 +104,24 @@ internal object ReviewReminders {
         )
     }
 
+    private const val DAY_CHANGE = "reserve-day-change"
+
+    fun scheduleDayChange(context: Context, alerts: List<ReviewAlert>, today: LocalDate) {
+        val tomorrow = today.plusDays(1)
+        if (alerts.none { it.lot != null && (it.date == today || it.date == tomorrow) }) return
+        val now = ZonedDateTime.now()
+        val start = tomorrow.atStartOfDay(now.zone)
+        val request = OneTimeWorkRequestBuilder<ReviewWorker>()
+            .setInitialDelay(Duration.between(now, start).toMillis().coerceAtLeast(0), TimeUnit.MILLISECONDS)
+            .addTag(DAY_CHANGE)
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            "$DAY_CHANGE-${start.toLocalDate()}", ExistingWorkPolicy.KEEP, request
+        )
+    }
+
     fun stop(context: Context) {
+        WorkManager.getInstance(context).cancelAllWorkByTag(DAY_CHANGE)
         WorkManager.getInstance(context).cancelUniqueWork(PERIODIC_WORK)
         WorkManager.getInstance(context).cancelUniqueWork(IMMEDIATE_WORK)
         clearReview(context)
