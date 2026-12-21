@@ -39,6 +39,7 @@ internal fun SettingsScreen(
     notificationsEnabled: Boolean,
     requestNotifications: () -> Unit,
     openNotificationSettings: () -> Unit,
+    openBatterySettings: () -> Unit,
     sendTestNotification: () -> Unit,
     exportBackup: () -> Unit,
     importBackup: () -> Unit
@@ -120,8 +121,15 @@ internal fun SettingsScreen(
         }
         OutlinedButton(onClick=sendTestNotification,enabled=notificationsAllowed&&notificationsEnabled,
             modifier=Modifier.fillMaxWidth()){Text("Enviar aviso de prueba")}
-        Text("La comprobación diaria puede demorarse por ahorro de batería o hibernación.",
-            style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            "Si los avisos se demoran o no llegan, revisá si Android limita la actividad en segundo plano. " +
+                "Si se abre la información de la app, tocá Batería.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedButton(onClick = openBatterySettings, modifier = Modifier.fillMaxWidth()) {
+            Text("Ajustes de batería")
+        }
     }
 
     SectionTitle("Copia de seguridad")

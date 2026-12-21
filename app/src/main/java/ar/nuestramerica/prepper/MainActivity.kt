@@ -119,6 +119,7 @@ class MainActivity : ComponentActivity() {
                     notificationsEnabled = ReviewReminders.appEnabled(this) && ReviewReminders.channelEnabled(this),
                     requestNotifications = ::requestNotifications,
                     openNotificationSettings = ::openNotificationSettings,
+                    openBatterySettings = ::openBatterySettings,
                     sendTestNotification = ::sendTestNotification,
                     shareShoppingList = ::shareShoppingList,
                     exportBackup = ::exportBackup,
@@ -257,11 +258,28 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun openBatterySettings() {
+        // Algunos fabricantes no exponen el detalle de batería por aplicación.
+        val intent = Intent(
+            "android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL",
+            Uri.fromParts("package", packageName, null),
+        )
+        try {
+            startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            openAppSettings()
+        } catch (_: SecurityException) {
+            openAppSettings()
+        }
+    }
+
     private fun openAppSettings() {
         try {
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.fromParts("package", packageName, null)))
         } catch (_: ActivityNotFoundException) {
+            model.notify("Abrí la información de Prepper App desde Ajustes")
+        } catch (_: SecurityException) {
             model.notify("Abrí la información de Prepper App desde Ajustes")
         }
     }
