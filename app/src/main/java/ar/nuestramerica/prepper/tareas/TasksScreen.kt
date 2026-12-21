@@ -101,6 +101,9 @@ internal fun TasksScreen(state: PrepperState, model: PrepperViewModel) {
                                 Text("Última realización: ${it.date.format(dateFormat)}",
                                     style = MaterialTheme.typography.bodySmall)
                             }
+                            SmnButton(task, markOnOpen = pending || task.completions.isEmpty()) {
+                                model.completeTask(task.id)
+                            }
                             TextButton(
                                 onClick = { editing = task },
                                 modifier = Modifier.semantics {

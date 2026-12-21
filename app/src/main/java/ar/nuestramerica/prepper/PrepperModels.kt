@@ -101,6 +101,8 @@ internal enum class TaskPeriod(val label: String) {
     }
 }
 
+internal const val SMN_TASK_ID = "s3"
+
 internal data class MaintenanceTask(
     val id: String,
     val title: String,

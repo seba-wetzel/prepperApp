@@ -61,6 +61,7 @@ import ar.nuestramerica.prepper.despensa.PantryFilter
 import ar.nuestramerica.prepper.despensa.PantryScreen
 import ar.nuestramerica.prepper.inicio.HomeScreen
 import ar.nuestramerica.prepper.onboarding.OnboardingScreen
+import ar.nuestramerica.prepper.tareas.SmnButton
 import ar.nuestramerica.prepper.tareas.TasksScreen
 import ar.nuestramerica.prepper.ui.theme.Bad
 import ar.nuestramerica.prepper.ui.theme.Ink
@@ -110,7 +111,15 @@ internal fun PrepperApp(
                 text = {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
                         when {
-                            alert != null -> Text(alert.detail)
+                            alert != null -> {
+                                Text(alert.detail)
+                                alert.task?.let { task ->
+                                    SmnButton(task, markOnOpen = true) {
+                                        dismiss()
+                                        model.completeTask(task.id)
+                                    }
+                                }
+                            }
                             reviewKey == ReviewReminders.SUMMARY -> {
                                 if (alerts.isEmpty()) Text("No hay avisos pendientes.")
                                 alerts.forEach { item ->
