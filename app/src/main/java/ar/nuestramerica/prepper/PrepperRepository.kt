@@ -508,7 +508,7 @@ internal class PrepperRepository private constructor(context: Context) :
         val BASE_TASKS = listOf(
             Triple("s1","Cargar powerbank y celulares",TaskPeriod.WEEKLY),
             Triple("s2","Tanque de nafta del auto por encima de la mitad",TaskPeriod.WEEKLY),
-            Triple("s3","Revisar pronóstico extendido y alertas del SMN",TaskPeriod.WEEKLY),
+            Triple(SMN_TASK_ID,"Revisar pronóstico extendido y alertas del SMN",TaskPeriod.WEEKLY),
             Triple("m1","Probar linternas, radio y anafe",TaskPeriod.MONTHLY),
             Triple("m2","Controlar las pilas",TaskPeriod.MONTHLY),
             Triple("m3","Reponer medicación habitual del botiquín",TaskPeriod.MONTHLY),
