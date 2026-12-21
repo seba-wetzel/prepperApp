@@ -84,6 +84,7 @@ internal fun PrepperApp(
     notificationsEnabled: Boolean,
     requestNotifications: () -> Unit,
     openNotificationSettings: () -> Unit,
+    openBatterySettings: () -> Unit,
     sendTestNotification: () -> Unit,
     shareShoppingList: () -> Unit,
     exportBackup: () -> Unit,
@@ -271,7 +272,7 @@ internal fun PrepperApp(
                         Section.TASKS -> TasksScreen(state, model)
                         Section.SETTINGS -> SettingsScreen(
                             state, model, notificationsAllowed, notificationsEnabled,
-                            requestNotifications, openNotificationSettings, sendTestNotification,
+                            requestNotifications, openNotificationSettings, openBatterySettings, sendTestNotification,
                             exportBackup, importBackup
                         )
                     }
